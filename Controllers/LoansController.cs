@@ -1,3 +1,4 @@
+using System.Data.Common;
 using library_management_system.Infrastructure;
 using library_management_system.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -226,14 +227,19 @@ public class LoansController(BookLoansContext dbContext, IOptions<Features> feat
 			}
 
 			ModelState.AddModelError(string.Empty, validationError);
-			model.Loan = loan;
+			PopulateReturnLoanViewModel(model, loan);
+			if (loan.ReturnDate != null)
+			{
+				TempData["LoanReturnError"] = validationError;
+				return RedirectToAction(nameof(Details), new { id = model.LoanId });
+			}
 			return View(nameof(Return), model);
 		}
 
 		model.Loan = loan!;
 		if (model.CheckedCount == model.TotalCount && model.TotalCount > 0)
 		{
-			return await CompleteReturn(model.LoanId);
+			return await CompleteReturn(model);
 		}
 
 		model.ReturnAll = model.CheckedCount == 0;
@@ -254,9 +260,15 @@ public class LoansController(BookLoansContext dbContext, IOptions<Features> feat
 			}
 
 			ModelState.AddModelError(string.Empty, validationError);
+			PopulateReturnLoanViewModel(model, loan);
+			if (loan.ReturnDate != null)
+			{
+				TempData["LoanReturnError"] = validationError;
+				return RedirectToAction(nameof(Details), new { id = model.LoanId });
+			}
 		}
 
-		model.Loan = loan!;
+		PopulateReturnLoanViewModel(model, loan!);
 		return View(nameof(Return), model);
 	}
 
@@ -281,11 +293,16 @@ public class LoansController(BookLoansContext dbContext, IOptions<Features> feat
 				}
 
 				ModelState.AddModelError(string.Empty, validationError);
-				model.Loan = loan;
+				PopulateReturnLoanViewModel(model, loan);
+				if (loan.ReturnDate != null)
+				{
+					TempData["LoanReturnError"] = validationError;
+					return RedirectToAction(nameof(Details), new { id = model.LoanId });
+				}
 				return View(nameof(Return), model);
 			}
 
-			return await CompleteReturn(model.LoanId);
+			return await CompleteReturn(model);
 		}
 
 		await using var transaction = await dbContext.Database.BeginTransactionAsync(HttpContext.RequestAborted);
@@ -305,54 +322,58 @@ public class LoansController(BookLoansContext dbContext, IOptions<Features> feat
 			}
 
 			ModelState.AddModelError(string.Empty, error);
-			model.Loan = loanToReturn;
+			PopulateReturnLoanViewModel(model, loanToReturn);
+			if (loanToReturn.ReturnDate != null)
+			{
+				TempData["LoanReturnError"] = error;
+				return RedirectToAction(nameof(Details), new { id = model.LoanId });
+			}
 			return View(nameof(Return), model);
 		}
 
-		var now = DateTime.Now;
-		var updated = await dbContext.Loans
-			.Where(l => l.ID == model.LoanId && l.ReturnDate == null)
-			.ExecuteUpdateAsync(setters => setters.SetProperty(l => l.ReturnDate, now), HttpContext.RequestAborted);
-		if (updated == 0)
-		{
-			await transaction.RollbackAsync(HttpContext.RequestAborted);
-			TempData["LoanReturnError"] = "This loan has already been returned or changed. No items were moved.";
-			return RedirectToAction(nameof(Details), new { id = model.LoanId });
-		}
-
-		var continuation = new Loan
-		{
-			LoanDate = now,
-			DueDate = now.AddDays(features.Value.DefaultLoanDuration),
-			CreationDate = now,
-			LoanBooks = loanToReturn!.LoanBooks
-				.Where(lb => !model.LoanBookIds.Contains(lb.ID))
-				.Select(lb => new LoanBook { BookID = lb.BookID })
-				.ToList(),
-			LoanMovies = loanToReturn.LoanMovies
-				.Where(lm => !model.LoanMovieIds.Contains(lm.ID))
-				.Select(lm => new LoanMovie { MovieID = lm.MovieID })
-				.ToList(),
-			LoanMusicDiscs = loanToReturn.LoanMusicDiscs
-				.Where(lmd => !model.LoanMusicDiscIds.Contains(lmd.ID))
-				.Select(lmd => new LoanMusicDisc { MusicDiscID = lmd.MusicDiscID })
-				.ToList()
-		};
-		dbContext.Loans.Add(continuation);
-
 		try
 		{
+			var now = DateTime.Now;
+			var updated = await dbContext.Loans
+				.Where(l => l.ID == model.LoanId && l.ReturnDate == null)
+				.ExecuteUpdateAsync(setters => setters.SetProperty(l => l.ReturnDate, now), HttpContext.RequestAborted);
+			if (updated == 0)
+			{
+				await transaction.RollbackAsync(HttpContext.RequestAborted);
+				TempData["LoanReturnError"] = "This loan has already been returned or changed. No items were moved.";
+				return RedirectToAction(nameof(Details), new { id = model.LoanId });
+			}
+
+			var continuation = new Loan
+			{
+				LoanDate = now,
+				DueDate = now.AddDays(features.Value.DefaultLoanDuration),
+				CreationDate = now,
+				LoanBooks = loanToReturn!.LoanBooks
+					.Where(lb => !model.LoanBookIds.Contains(lb.ID))
+					.Select(lb => new LoanBook { BookID = lb.BookID })
+					.ToList(),
+				LoanMovies = loanToReturn.LoanMovies
+					.Where(lm => !model.LoanMovieIds.Contains(lm.ID))
+					.Select(lm => new LoanMovie { MovieID = lm.MovieID })
+					.ToList(),
+				LoanMusicDiscs = loanToReturn.LoanMusicDiscs
+					.Where(lmd => !model.LoanMusicDiscIds.Contains(lmd.ID))
+					.Select(lmd => new LoanMusicDisc { MusicDiscID = lmd.MusicDiscID })
+					.ToList()
+			};
+			dbContext.Loans.Add(continuation);
+
 			await dbContext.SaveChangesAsync(HttpContext.RequestAborted);
 			await transaction.CommitAsync(HttpContext.RequestAborted);
+			return RedirectToAction(nameof(Details), new { id = continuation.ID, previous = "PartialReturn" });
 		}
-		catch (DbUpdateException)
+		catch (Exception ex) when (ex is DbUpdateException or DbException)
 		{
 			await transaction.RollbackAsync(HttpContext.RequestAborted);
 			TempData["LoanReturnError"] = "The loan changed while it was being returned. No items were moved.";
 			return RedirectToAction(nameof(Details), new { id = model.LoanId });
 		}
-
-		return RedirectToAction(nameof(Details), new { id = continuation.ID, previous = "PartialReturn" });
 	}
 
 	[HttpPost]
@@ -360,7 +381,12 @@ public class LoansController(BookLoansContext dbContext, IOptions<Features> feat
 	public async Task<IActionResult> UndoReturn(int loanId)
 	{
 		var loan = await dbContext.Loans
-			.SingleAsync(l => l.ID == loanId, HttpContext.RequestAborted);
+			.FirstOrDefaultAsync(l => l.ID == loanId, HttpContext.RequestAborted);
+
+		if (loan == null)
+		{
+			return NotFound();
+		}
 
 		loan.ReturnDate = null;
 		await dbContext.SaveChangesAsync(HttpContext.RequestAborted);
@@ -368,20 +394,54 @@ public class LoansController(BookLoansContext dbContext, IOptions<Features> feat
 		return RedirectToAction(nameof(Details), new { id = loanId });
 	}
 
-	private async Task<IActionResult> CompleteReturn(int loanId)
+	private async Task<IActionResult> CompleteReturn(ReturnLoanViewModel model)
 	{
-		var now = DateTime.Now;
-		var updated = await dbContext.Loans
-			.Where(l => l.ID == loanId && l.ReturnDate == null)
-			.ExecuteUpdateAsync(setters => setters.SetProperty(l => l.ReturnDate, now), HttpContext.RequestAborted);
-
-		if (updated == 0)
+		await using var transaction = await dbContext.Database.BeginTransactionAsync(HttpContext.RequestAborted);
+		var loan = await LoadLoanForReturn(model.LoanId);
+		var validationError = ValidateReturnSubmission(model, loan);
+		if (validationError != null)
 		{
-			TempData["LoanReturnError"] = "This loan has already been returned or changed.";
-			return RedirectToAction(nameof(Details), new { id = loanId });
+			await transaction.RollbackAsync(HttpContext.RequestAborted);
+			if (loan == null)
+			{
+				return NotFound();
+			}
+
+			TempData["LoanReturnError"] = validationError;
+			if (loan.ReturnDate != null)
+			{
+				return RedirectToAction(nameof(Details), new { id = model.LoanId });
+			}
+
+			ModelState.AddModelError(string.Empty, validationError);
+			PopulateReturnLoanViewModel(model, loan);
+			return View(nameof(Return), model);
 		}
 
-		return RedirectToAction(nameof(Index), new { previous = nameof(Return), returnedLoanId = loanId });
+		try
+		{
+			var now = DateTime.Now;
+			var updated = await dbContext.Loans
+				.Where(l => l.ID == model.LoanId && l.ReturnDate == null)
+				.ExecuteUpdateAsync(setters => setters.SetProperty(l => l.ReturnDate, now), HttpContext.RequestAborted);
+
+			if (updated == 0)
+			{
+				await transaction.RollbackAsync(HttpContext.RequestAborted);
+				TempData["LoanReturnError"] = "This loan has already been returned or changed.";
+				return RedirectToAction(nameof(Details), new { id = model.LoanId });
+			}
+
+			await transaction.CommitAsync(HttpContext.RequestAborted);
+		}
+		catch (Exception ex) when (ex is DbUpdateException or DbException)
+		{
+			await transaction.RollbackAsync(HttpContext.RequestAborted);
+			TempData["LoanReturnError"] = "The loan changed while it was being returned. Please review it again.";
+			return RedirectToAction(nameof(Details), new { id = model.LoanId });
+		}
+
+		return RedirectToAction(nameof(Index), new { previous = nameof(Return), returnedLoanId = model.LoanId });
 	}
 
 	private async Task<Loan?> LoadLoanForReturn(int loanId)
@@ -402,6 +462,17 @@ public class LoansController(BookLoansContext dbContext, IOptions<Features> feat
 			ExpectedLoanMovieIds = loan.LoanMovies.Select(lm => lm.ID).ToArray(),
 			ExpectedLoanMusicDiscIds = loan.LoanMusicDiscs.Select(lmd => lmd.ID).ToArray()
 		};
+
+	private static void PopulateReturnLoanViewModel(ReturnLoanViewModel model, Loan loan)
+	{
+		model.Loan = loan;
+		model.ExpectedLoanBookIds = loan.LoanBooks.Select(lb => lb.ID).ToArray();
+		model.ExpectedLoanMovieIds = loan.LoanMovies.Select(lm => lm.ID).ToArray();
+		model.ExpectedLoanMusicDiscIds = loan.LoanMusicDiscs.Select(lmd => lmd.ID).ToArray();
+		model.LoanBookIds = model.LoanBookIds.Intersect(model.ExpectedLoanBookIds).ToArray();
+		model.LoanMovieIds = model.LoanMovieIds.Intersect(model.ExpectedLoanMovieIds).ToArray();
+		model.LoanMusicDiscIds = model.LoanMusicDiscIds.Intersect(model.ExpectedLoanMusicDiscIds).ToArray();
+	}
 
 	private static string? ValidateReturnSubmission(ReturnLoanViewModel model, Loan? loan)
 	{

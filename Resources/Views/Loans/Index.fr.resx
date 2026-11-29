@@ -135,6 +135,12 @@
   <data name="Loan deleted" xml:space="preserve">
     <value>Emprunt supprimé</value>
   </data>
+  <data name="Loan marked as returned" xml:space="preserve">
+    <value>Emprunt marqué comme retourné</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
   <data name="Items" xml:space="preserve">
     <value>Articles</value>
   </data>
