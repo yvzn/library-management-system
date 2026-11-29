@@ -1,0 +1,191 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@model library_management_system.Models.ReturnLoanViewModel
+
+@{
+	ViewData["lang"] = System.Globalization.CultureInfo.CurrentCulture.Name;
+	ViewData["Title"] = Localizer["Return Items"];
+	ViewData["ActiveNav"] = "Loans";
+}
+
+<form asp-controller="Loans" asp-action="ReviewReturn" method="post" id="return-checklist">
+	<input type="hidden" asp-for="LoanId" />
+	@foreach (var id in Model.ExpectedLoanBookIds)
+	{
+		<input type="hidden" name="ExpectedLoanBookIds" value="@id" />
+	}
+	@foreach (var id in Model.ExpectedLoanMovieIds)
+	{
+		<input type="hidden" name="ExpectedLoanMovieIds" value="@id" />
+	}
+	@foreach (var id in Model.ExpectedLoanMusicDiscIds)
+	{
+		<input type="hidden" name="ExpectedLoanMusicDiscIds" value="@id" />
+	}
+
+	<div class="mb-3 row align-items-center">
+		<h1 class="display-4 col-12 col-md-8">@Localizer["Return Items"]</h1>
+		<div class="col-12 col-md-4 text-md-end">
+			<button type="submit" class="btn btn-primary" id="confirm-return">
+				<i class="bi bi-calendar-check me-2" aria-hidden="true"></i>@Localizer["Confirm return"]
+			</button>
+		</div>
+	</div>
+
+	<div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+
+	<ul class="nav nav-tabs mb-3" id="loanItemsTabs" role="tablist">
+		<li class="nav-item" role="presentation">
+			<button class="fs-5 nav-link active" id="books-tab" data-bs-toggle="tab" data-bs-target="#books-tab-pane"
+				type="button" role="tab" aria-controls="books-tab-pane" aria-selected="true">
+				<i class="bi bi-book me-1" aria-hidden="true"></i>@Localizer["Books"]
+				(<span class="selected-count" data-group="LoanBookIds">@Model.LoanBookIds.Length</span> / @Model.Loan.LoanBooks.Count)
+			</button>
+		</li>
+		<li class="nav-item" role="presentation">
+			<button class="fs-5 nav-link" id="movies-tab" data-bs-toggle="tab" data-bs-target="#movies-tab-pane"
+				type="button" role="tab" aria-controls="movies-tab-pane" aria-selected="false">
+				<i class="bi bi-film me-1" aria-hidden="true"></i>@Localizer["Movies"]
+				(<span class="selected-count" data-group="LoanMovieIds">@Model.LoanMovieIds.Length</span> / @Model.Loan.LoanMovies.Count)
+			</button>
+		</li>
+		<li class="nav-item" role="presentation">
+			<button class="fs-5 nav-link" id="music-discs-tab" data-bs-toggle="tab"
+				data-bs-target="#music-discs-tab-pane" type="button" role="tab"
+				aria-controls="music-discs-tab-pane" aria-selected="false">
+				<i class="bi bi-disc me-1" aria-hidden="true"></i>@Localizer["Music Discs"]
+				(<span class="selected-count" data-group="LoanMusicDiscIds">@Model.LoanMusicDiscIds.Length</span> / @Model.Loan.LoanMusicDiscs.Count)
+			</button>
+		</li>
+	</ul>
+
+	<div class="tab-content mb-5" id="loanItemsTabsContent">
+		<div class="tab-pane fade show active" id="books-tab-pane" role="tabpanel" aria-labelledby="books-tab" tabindex="0">
+			@if (Model.Loan.LoanBooks.Count == 0)
+			{
+				<p>@Localizer["No books have been loaned."]</p>
+			}
+			else
+			{
+				<div class="table-responsive">
+					<table class="table table-hover">
+						<thead><tr><th><span class="visually-hidden">@Localizer["Returned"]</span></th><th scope="col">@Localizer["Title"]</th><th scope="col">@Localizer["Author"]</th><th scope="col">ISBN-10</th></tr></thead>
+						<tbody>
+							@foreach (var item in Model.Loan.LoanBooks.OrderBy(lb => lb.Book!.Title))
+							{
+								<tr class="return-item">
+									<td>
+										<label class="form-check-label">
+											<input class="form-check-input item-checkbox" type="checkbox" name="LoanBookIds" value="@item.ID"
+												checked="@Model.LoanBookIds.Contains(item.ID)" aria-label="@Localizer["Return"] @item.Book!.Title" />
+											<span class="visually-hidden">@Localizer["Return"] @item.Book!.Title</span>
+										</label>
+									</td>
+									<td><i class="bi bi-check-circle-fill text-success returned-indicator" aria-hidden="true"></i> @item.Book!.Title</td>
+									<td>@item.Book!.Author</td>
+									<td>@item.Book!.ISBN_10</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+
+		<div class="tab-pane fade" id="movies-tab-pane" role="tabpanel" aria-labelledby="movies-tab" tabindex="0">
+			@if (Model.Loan.LoanMovies.Count == 0)
+			{
+				<p>@Localizer["No movies have been loaned."]</p>
+			}
+			else
+			{
+				<div class="table-responsive">
+					<table class="table table-hover">
+						<thead><tr><th><span class="visually-hidden">@Localizer["Returned"]</span></th><th scope="col">@Localizer["Title"]</th><th scope="col">@Localizer["Director"]</th><th scope="col">@Localizer["Release Year"]</th></tr></thead>
+						<tbody>
+							@foreach (var item in Model.Loan.LoanMovies.OrderBy(lm => lm.Movie!.Title))
+							{
+								<tr class="return-item">
+									<td>
+										<label class="form-check-label">
+											<input class="form-check-input item-checkbox" type="checkbox" name="LoanMovieIds" value="@item.ID"
+												checked="@Model.LoanMovieIds.Contains(item.ID)" aria-label="@Localizer["Return"] @(item.Movie!.TitleFr ?? item.Movie!.Title)" />
+											<span class="visually-hidden">@Localizer["Return"] @(item.Movie!.TitleFr ?? item.Movie!.Title)</span>
+										</label>
+									</td>
+									<td><i class="bi bi-check-circle-fill text-success returned-indicator" aria-hidden="true"></i> @("fr".Equals(ViewData["lang"]) ? item.Movie!.TitleFr ?? item.Movie!.Title : item.Movie!.Title)</td>
+									<td>@item.Movie!.Director</td>
+									<td>@item.Movie!.ReleaseYear</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+
+		<div class="tab-pane fade" id="music-discs-tab-pane" role="tabpanel" aria-labelledby="music-discs-tab" tabindex="0">
+			@if (Model.Loan.LoanMusicDiscs.Count == 0)
+			{
+				<p>@Localizer["No music discs have been loaned."]</p>
+			}
+			else
+			{
+				<div class="table-responsive">
+					<table class="table table-hover">
+						<thead><tr><th><span class="visually-hidden">@Localizer["Returned"]</span></th><th scope="col">@Localizer["Title"]</th><th scope="col">@Localizer["Artist"]</th><th scope="col">@Localizer["Version"]</th><th scope="col">@Localizer["EAN"]</th></tr></thead>
+						<tbody>
+							@foreach (var item in Model.Loan.LoanMusicDiscs.OrderBy(lmd => lmd.MusicDisc!.Title))
+							{
+								<tr class="return-item">
+									<td>
+										<label class="form-check-label">
+											<input class="form-check-input item-checkbox" type="checkbox" name="LoanMusicDiscIds" value="@item.ID"
+												checked="@Model.LoanMusicDiscIds.Contains(item.ID)" aria-label="@Localizer["Return"] @item.MusicDisc!.Title" />
+											<span class="visually-hidden">@Localizer["Return"] @item.MusicDisc!.Title</span>
+										</label>
+									</td>
+									<td><i class="bi bi-check-circle-fill text-success returned-indicator" aria-hidden="true"></i> @item.MusicDisc!.Title</td>
+									<td>@item.MusicDisc!.Artist</td>
+									<td>@item.MusicDisc!.Version</td>
+									<td>@item.MusicDisc!.EAN</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+	</div>
+</form>
+
+@section Styles {
+	<style>
+		.return-item .returned-indicator { visibility: hidden; }
+		.return-item.is-checked { border-left: .3rem solid var(--bs-success); }
+		.return-item.is-checked td { font-weight: 600; text-decoration: underline; text-decoration-thickness: .08em; }
+		.return-item.is-checked .returned-indicator { visibility: visible; }
+	</style>
+}
+
+@section Scripts {
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			document.querySelectorAll('.item-checkbox').forEach(checkbox => {
+				const update = () => {
+					checkbox.closest('tr').classList.toggle('is-checked', checkbox.checked);
+					const group = document.querySelector(`.selected-count[data-group="${checkbox.name}"]`);
+					const count = document.querySelectorAll(`input[name="${checkbox.name}"]:checked`).length;
+					group.textContent = count;
+				};
+				checkbox.addEventListener('change', update);
+				update();
+			});
+
+			document.getElementById('return-checklist').addEventListener('submit', function () {
+				document.getElementById('confirm-return').disabled = true;
+			});
+		});
+	</script>
+}

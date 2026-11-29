@@ -9,6 +9,14 @@
 	ViewData["ActiveNav"] = "Loans";
 }
 
+@if (TempData["LoanReturnError"] is string returnError)
+{
+	<div class="p-2 mb-5 border rounded-3 border-warning bg-warning-subtle" role="alert">
+		<i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+		@returnError
+	</div>
+}
+
 <div class="mb-3 row align-items-center">
 	<h1 class="display-4 col-12 col-md-4">@Localizer["Loan Details"]</h1>
 	<div class="col-12 col-md-8 text-md-end">
@@ -107,8 +115,9 @@
 		<div class="p-2 mb-5 border rounded-3 border-success bg-success-subtle">
 			<i class="bi bi-check-circle" aria-hidden="true"></i>
 			@Localizer["Loan marked as returned"] &ndash;
-			<a asp-controller="Loans" asp-action="UndoReturn" asp-route-loanId="@Model.ID"
-				class="link-success link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">@Localizer["Undo"]</a>
+			<form asp-controller="Loans" asp-action="UndoReturn" asp-route-loanId="@Model.ID" method="post" class="d-inline">
+				<button type="submit" class="btn btn-link link-success align-baseline p-0 border-0">@Localizer["Undo"]</button>
+			</form>
 		</div>
 		break;
 	case "DeleteItems":

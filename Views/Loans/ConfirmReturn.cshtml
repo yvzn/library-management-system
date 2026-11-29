@@ -1,0 +1,51 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@model library_management_system.Models.ReturnLoanViewModel
+
+@{
+	ViewData["Title"] = Localizer["Confirm Return"];
+	ViewData["ActiveNav"] = "Loans";
+}
+
+<div class="mb-3">
+	<h1 class="display-4">@Localizer["Confirm Return"]</h1>
+</div>
+
+<div class="p-4 mb-5 border rounded-3 border-warning bg-warning-subtle">
+	@if (Model.ReturnAll)
+	{
+		<h2 class="h4">@Localizer["No items were selected. Return the entire loan?"]</h2>
+		<p>@Localizer["Every item on this loan will be marked as returned."]</p>
+	}
+	else
+	{
+		<h2 class="h4">@Localizer["{0} items returned. Create a new loan for the remaining {1} items?", Model.CheckedCount, Model.RemainingCount]</h2>
+		<p>@Localizer["The original loan will keep all its items as history. Unreturned items will be copied to a new active loan."]</p>
+	}
+
+	<form asp-controller="Loans" asp-action="ConfirmReturn" method="post" class="d-inline">
+		<input type="hidden" asp-for="LoanId" />
+		<input type="hidden" asp-for="ReturnAll" />
+		@foreach (var id in Model.ExpectedLoanBookIds) { <input type="hidden" name="ExpectedLoanBookIds" value="@id" /> }
+		@foreach (var id in Model.ExpectedLoanMovieIds) { <input type="hidden" name="ExpectedLoanMovieIds" value="@id" /> }
+		@foreach (var id in Model.ExpectedLoanMusicDiscIds) { <input type="hidden" name="ExpectedLoanMusicDiscIds" value="@id" /> }
+		@foreach (var id in Model.LoanBookIds) { <input type="hidden" name="LoanBookIds" value="@id" /> }
+		@foreach (var id in Model.LoanMovieIds) { <input type="hidden" name="LoanMovieIds" value="@id" /> }
+		@foreach (var id in Model.LoanMusicDiscIds) { <input type="hidden" name="LoanMusicDiscIds" value="@id" /> }
+		<button type="submit" class="btn btn-primary">
+			<i class="bi bi-check-circle me-2" aria-hidden="true"></i>@(Model.ReturnAll ? Localizer["Return entire loan"] : Localizer["Create continuation loan"])
+		</button>
+	</form>
+
+	<form asp-controller="Loans" asp-action="CancelReturn" method="post" class="d-inline">
+		<input type="hidden" asp-for="LoanId" />
+		@foreach (var id in Model.ExpectedLoanBookIds) { <input type="hidden" name="ExpectedLoanBookIds" value="@id" /> }
+		@foreach (var id in Model.ExpectedLoanMovieIds) { <input type="hidden" name="ExpectedLoanMovieIds" value="@id" /> }
+		@foreach (var id in Model.ExpectedLoanMusicDiscIds) { <input type="hidden" name="ExpectedLoanMusicDiscIds" value="@id" /> }
+		@foreach (var id in Model.LoanBookIds) { <input type="hidden" name="LoanBookIds" value="@id" /> }
+		@foreach (var id in Model.LoanMovieIds) { <input type="hidden" name="LoanMovieIds" value="@id" /> }
+		@foreach (var id in Model.LoanMusicDiscIds) { <input type="hidden" name="LoanMusicDiscIds" value="@id" /> }
+		<button type="submit" class="btn btn-outline-secondary">@Localizer["Cancel"]</button>
+	</form>
+</div>
