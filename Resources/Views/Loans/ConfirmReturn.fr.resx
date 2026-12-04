@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Confirm Return" xml:space="preserve"><value>Confirmer le retour</value></data>
+  <data name="No items were selected. Return the entire loan?" xml:space="preserve"><value>Aucun article n'a été sélectionné. Retourner tout l'emprunt ?</value></data>
+  <data name="Every item on this loan will be marked as returned." xml:space="preserve"><value>Tous les articles de cet emprunt seront marqués comme retournés.</value></data>
+  <data name="{0} items returned. Create a new loan for the remaining {1} items?" xml:space="preserve"><value>{0} articles retournés. Créer un nouvel emprunt pour les {1} articles restants ?</value></data>
+  <data name="The original loan will keep all its items as history. Unreturned items will be copied to a new active loan." xml:space="preserve"><value>L'emprunt d'origine conservera tous ses articles dans l'historique. Les articles non retournés seront copiés dans un nouvel emprunt actif.</value></data>
+  <data name="Return entire loan" xml:space="preserve"><value>Retourner tout l'emprunt</value></data>
+  <data name="Create continuation loan" xml:space="preserve"><value>Créer le nouvel emprunt</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+</root>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Return Items" xml:space="preserve"><value>Retourner des articles</value></data>
+  <data name="Confirm return" xml:space="preserve"><value>Confirmer le retour</value></data>
+  <data name="Books" xml:space="preserve"><value>Livres</value></data>
+  <data name="Movies" xml:space="preserve"><value>Films</value></data>
+  <data name="Music Discs" xml:space="preserve"><value>Disques</value></data>
+  <data name="Returned" xml:space="preserve"><value>Retourné</value></data>
+  <data name="Return" xml:space="preserve"><value>Retourner</value></data>
+  <data name="Title" xml:space="preserve"><value>Titre</value></data>
+  <data name="Author" xml:space="preserve"><value>Auteur</value></data>
+  <data name="Director" xml:space="preserve"><value>Réalisateur</value></data>
+  <data name="Release Year" xml:space="preserve"><value>Année de sortie</value></data>
+  <data name="Artist" xml:space="preserve"><value>Artiste</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="EAN" xml:space="preserve"><value>EAN</value></data>
+  <data name="No books have been loaned." xml:space="preserve"><value>Aucun livre n'a été emprunté.</value></data>
+  <data name="No movies have been loaned." xml:space="preserve"><value>Aucun film n'a été emprunté.</value></data>
+  <data name="No music discs have been loaned." xml:space="preserve"><value>Aucun disque n'a été emprunté.</value></data>
+</root>
