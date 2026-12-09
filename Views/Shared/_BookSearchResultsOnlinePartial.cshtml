@@ -68,7 +68,7 @@
                                         <input type="hidden" name="Author" value="@book.Author" />
                                         <input type="hidden" name="ISBN_13" value="@(book.ISBN_13 ?? Model.MetadataBook?.ISBN_13)" />
                                         <input type="hidden" name="ISBN_10" value="@(book.ISBN_10 ?? Model.MetadataBook?.ISBN_10)" />
-                                        <button type="submit" class="btn btn-outline-primary text-nowrap">@Localizer["Select"]</button>
+                                        <button type="submit" class="btn btn-outline-primary text-nowrap">@Localizer["Update item"]</button>
                                     </form>
                                 }
                                 else if (Model.LoanId != null)

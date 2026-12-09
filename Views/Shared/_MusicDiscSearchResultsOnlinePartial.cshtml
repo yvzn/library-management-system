@@ -68,7 +68,7 @@
                                         <input type="hidden" name="Artist" value="@musicDisc.Artist" />
                                         <input type="hidden" name="Version" value="@(musicDisc.Version ?? Model.MetadataMusicDisc?.Version)" />
                                         <input type="hidden" name="EAN" value="@(musicDisc.EAN ?? Model.MetadataMusicDisc?.EAN)" />
-                                        <button type="submit" class="btn btn-outline-primary text-nowrap">@Localizer["Select"]</button>
+                                        <button type="submit" class="btn btn-outline-primary text-nowrap">@Localizer["Update item"]</button>
                                     </form>
                                 }
                                 else if (Model.LoanId != null)

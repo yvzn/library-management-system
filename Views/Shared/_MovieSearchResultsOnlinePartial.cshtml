@@ -75,7 +75,7 @@
                                         <input type="hidden" name="ReleaseYear" value="@(movie.ReleaseYear ?? Model.MetadataMovie?.ReleaseYear)" />
                                         <input type="hidden" name="Media" value="@(movie.Media ?? Model.MetadataMovie?.Media)" />
                                         <input type="hidden" name="EAN" value="@(movie.EAN ?? Model.MetadataMovie?.EAN)" />
-                                        <button type="submit" class="btn btn-outline-primary text-nowrap">@Localizer["Select"]</button>
+                                        <button type="submit" class="btn btn-outline-primary text-nowrap">@Localizer["Update item"]</button>
                                     </form>
                                 }
                                 else if (Model.LoanId != null)

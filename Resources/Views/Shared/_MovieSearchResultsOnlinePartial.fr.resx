@@ -141,4 +141,7 @@
   <data name="Loading..." xml:space="preserve">
     <value>Chargement...</value>
   </data>
+  <data name="Update item" xml:space="preserve">
+    <value>Mettre à jour</value>
+  </data>
 </root>
