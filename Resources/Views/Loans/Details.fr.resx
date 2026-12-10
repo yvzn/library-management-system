@@ -120,8 +120,8 @@
   <data name="Loan Details" xml:space="preserve">
     <value>Détails de l'emprunt</value>
   </data>
-  <data name="Mark as returned" xml:space="preserve">
-    <value>Marquer retourné</value>
+  <data name="Record return" xml:space="preserve">
+    <value>Enregistrer le retour</value>
   </data>
   <data name="Books" xml:space="preserve">
     <value>Livres</value>

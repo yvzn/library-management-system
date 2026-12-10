@@ -26,12 +26,12 @@
 			{
 				<a class="btn btn-outline-primary mb-2 ms-2" asp-controller="Loans" asp-action="Return"
 					asp-route-loanId="@Model.ID"><i class="bi bi-calendar-check" data-bs-toggle="tooltip" data-bs-offset="0,10"
-						data-bs-title="@Localizer["Mark as returned"]"></i></a>
+						data-bs-title="@Localizer["Record return"]"></i></a>
 			}
 			else
 			{
 				<a class="btn btn-primary mb-2 ms-2" asp-controller="Loans" asp-action="Return" asp-route-loanId="@Model.ID"><i
-						class="bi bi-calendar-check me-2" aria-hidden="true"></i> @Localizer["Mark as returned"]</a>
+						class="bi bi-calendar-check me-2" aria-hidden="true"></i> @Localizer["Record return"]</a>
 			}
 		}
 

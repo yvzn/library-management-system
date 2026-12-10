@@ -24,7 +24,7 @@
 		<input type="hidden" name="ExpectedLoanMusicDiscIds" value="@id" />
 	}
 
-	<div class="mb-3 row align-items-center">
+	<div class="mb-5 row align-items-center">
 		<h1 class="display-4 col-12 col-md-8">@Localizer["Return Items"]</h1>
 		<div class="col-12 col-md-4 text-md-end">
 			<button type="submit" class="btn btn-primary" id="confirm-return">
@@ -82,7 +82,7 @@
 											<span class="visually-hidden">@Localizer["Return"] @item.Book!.Title</span>
 										</label>
 									</td>
-									<td><i class="bi bi-check-circle-fill text-success returned-indicator" aria-hidden="true"></i> @item.Book!.Title</td>
+									<td>@item.Book!.Title</td>
 									<td>@item.Book!.Author</td>
 									<td>@item.Book!.ISBN_10</td>
 								</tr>
@@ -114,7 +114,7 @@
 											<span class="visually-hidden">@Localizer["Return"] @(item.Movie!.TitleFr ?? item.Movie!.Title)</span>
 										</label>
 									</td>
-									<td><i class="bi bi-check-circle-fill text-success returned-indicator" aria-hidden="true"></i> @("fr".Equals(ViewData["lang"]) ? item.Movie!.TitleFr ?? item.Movie!.Title : item.Movie!.Title)</td>
+									<td>@("fr".Equals(ViewData["lang"]) ? item.Movie!.TitleFr ?? item.Movie!.Title : item.Movie!.Title)</td>
 									<td>@item.Movie!.Director</td>
 									<td>@item.Movie!.ReleaseYear</td>
 								</tr>
@@ -146,7 +146,7 @@
 											<span class="visually-hidden">@Localizer["Return"] @item.MusicDisc!.Title</span>
 										</label>
 									</td>
-									<td><i class="bi bi-check-circle-fill text-success returned-indicator" aria-hidden="true"></i> @item.MusicDisc!.Title</td>
+									<td>@item.MusicDisc!.Title</td>
 									<td>@item.MusicDisc!.Artist</td>
 									<td>@item.MusicDisc!.Version</td>
 									<td>@item.MusicDisc!.EAN</td>
@@ -162,10 +162,9 @@
 
 @section Styles {
 	<style>
-		.return-item .returned-indicator { visibility: hidden; }
+		.return-item { border-left: .3rem solid transparent; }
 		.return-item.is-checked { border-left: .3rem solid var(--bs-success); }
 		.return-item.is-checked td { font-weight: 600; text-decoration: underline; text-decoration-thickness: .08em; }
-		.return-item.is-checked .returned-indicator { visibility: visible; }
 	</style>
 }
 
