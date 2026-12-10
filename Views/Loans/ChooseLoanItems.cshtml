@@ -84,7 +84,7 @@
                         <tbody>
                             @foreach (var loanBook in Model.LoanBooks.OrderBy(lb => lb.Book!.Title))
                             {
-                                <tr>
+                                <tr class="item-row">
                                     <td>
                                         <input type="checkbox" name="LoanBookIds" value="@loanBook.ID" class="item-checkbox" />
                                     </td>
@@ -119,7 +119,7 @@
                         <tbody>
                             @foreach (var loanMovie in Model.LoanMovies.OrderBy(lm => lm.Movie!.Title))
                             {
-                                <tr>
+                                <tr class="item-row">
                                     <td>
                                         <input type="checkbox" name="LoanMovieIds" value="@loanMovie.ID" class="item-checkbox" />
                                     </td>
@@ -155,7 +155,7 @@
                         <tbody>
                             @foreach (var loanMusicDisc in Model.LoanMusicDiscs.OrderBy(lmd => lmd.MusicDisc!.Title))
                             {
-                                <tr>
+                                <tr class="item-row">
                                     <td>
                                         <input type="checkbox" name="LoanMusicDiscIds" value="@loanMusicDisc.ID" class="item-checkbox" />
                                     </td>
@@ -173,6 +173,14 @@
     </div>
 </form>
 
+@section Styles {
+    <style>
+        .item-row { border-left: .3rem solid transparent; }
+        .item-row.is-checked { border-left-color: var(--bs-danger); }
+        .item-row.is-checked td { font-weight: 600; text-decoration: underline; text-decoration-thickness: .08em; }
+    </style>
+}
+
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
@@ -186,14 +194,13 @@
             }
 
             document.querySelectorAll('.item-checkbox').forEach(checkbox => {
-                checkbox.addEventListener('change', function () {
-                    updateSelectedCount(this.name);
-                });
+                const update = () => {
+                    checkbox.closest('tr').classList.toggle('is-checked', checkbox.checked);
+                    updateSelectedCount(checkbox.name);
+                };
+                checkbox.addEventListener('change', update);
+                update();
             });
-
-            updateSelectedCount('LoanBookIds');
-            updateSelectedCount('LoanMovieIds');
-            updateSelectedCount('LoanMusicDiscIds');
         });
     </script>
 }

@@ -20,6 +20,16 @@
 
 @switch (ViewData["PreviousAction"])
 {
+    case "Return":
+        <div class="p-2 mb-5 border rounded-3 border-success bg-success-subtle">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            @Localizer["Loan marked as returned"] &ndash;
+            <form asp-controller="Loans" asp-action="UndoReturn" asp-route-loanId="@ViewData["ReturnedLoanId"]"
+                method="post" class="d-inline">
+                <button type="submit" class="btn btn-link link-success align-baseline p-0 border-0">@Localizer["Undo"]</button>
+            </form>
+        </div>
+        break;
     case "Delete":
         <div class="p-2 mb-5 border rounded-3 border-info bg-info-subtle">
             <i class="bi bi-info-circle" aria-hidden="true"></i>
