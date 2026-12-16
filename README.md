@@ -25,7 +25,7 @@ Repeat the installation instructions above to download the latest version of the
 ## Running the project locally
 
 Requirements:
-- .NET SDK 10.0 or later
+- .NET SDK 11.0 or later
 
 To run the project, navigate to the project directory and use the following commands:
 
@@ -152,7 +152,7 @@ Feature requests welcomed ! Please [Open an Issue on Github](https://github.com/
 
 ## EntityFramework migrations
 
-<https://learn.microsoft.com/en-us/aspnet/core/data/ef-mvc/intro?view=aspnetcore-9.0>
+<https://learn.microsoft.com/en-us/aspnet/core/data/ef-mvc/intro?view=aspnetcore-11.0>
 
 Update database
 
